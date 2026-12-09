@@ -1045,9 +1045,17 @@ class Campaign {
 			$table_name = $wpdb->prefix . 'campaignbay_campaigns';
 
 			$new_schedule_enabled = 'expired' === $this->data->status ? 0 : $this->data->schedule_enabled;
-			wpab_campaignbay_log( '________ name: ' . $this->data->name, 'INFO' );
-			wpab_campaignbay_log( '________ status: ' . $this->data->status, 'INFO' );
-			wpab_campaignbay_log( 'New schedule enabled: ' . $new_schedule_enabled, 'INFO' );
+			wpab_campaignbay_log(
+				sprintf(
+					'Campaign #%d (%s) status changed from "%s" to "%s"; schedule_enabled: %d.',
+					$this->id,
+					(string) $this->data->title,
+					(string) $this->data->status,
+					$status,
+					(int) $new_schedule_enabled
+				),
+				'INFO'
+			);
 
 			//phpcs:ignore
 			$result = $wpdb->update(
