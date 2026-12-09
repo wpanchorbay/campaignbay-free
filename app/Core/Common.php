@@ -71,7 +71,7 @@ class Common {
 		* Debugging & Logging (from Global Tab)
 		==================================================
 	*/
-		'debug_enableMode'                        => true,
+		'debug_enableMode'                        => false,
 
 		/*
 			==================================================

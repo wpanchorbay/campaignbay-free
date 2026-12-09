@@ -976,7 +976,7 @@ const Settings = () => {
     position_to_show_bulk_table: "below_cart",
     position_to_show_discount_bar: "below_cart",
     perf_enableCaching: true,
-    debug_enableMode: true,
+    debug_enableMode: false,
 
     product_message_format_percentage: "You save {percentage_off}%",
     product_message_format_fixed: "You save {amount_off} per item",
