@@ -2,7 +2,7 @@
 Contributors: wpanchorbay, sankarsan
 Tags: discount manager, bulk discount, dynamic pricing, woocommerce, bogo
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.2.3
 License: GPLv2 or later
@@ -180,6 +180,13 @@ Visit our [Support Forum](https://wpanchorbay.com/support/).
 
 == Changelog ==
 
+= 1.2.3 =
+*   Fix: A PATCH request to a campaign now updates only the fields it sends. Before, a status-only PATCH was rejected with "title, type and exclude_sale_items are required".
+*   Fix: Changing a campaign's status no longer writes "Undefined property: stdClass::$name" PHP warnings to debug.log.
+*   Fix: Debug logging is off by default on new installs, so a storefront request no longer writes an INFO line per page and per cart pass.
+*   Fix: The debug log no longer floods debug.log with file_put_contents permission warnings when the uploads folder is not writable, or when cron or WP-CLI runs as a different user than the web server.
+*   Tested up to WordPress 7.2.
+
 = 1.2.2 =
 *   New: A dismissible Black Friday deals notice from WPAnchorBay for administrators, on the Plugins screen and CampaignBay's own admin pages, through 20 December 2026. Closing it hides it for a few days, and it comes back on a few key sale dates, such as just before Black Friday and Cyber Monday.
 
@@ -325,6 +332,9 @@ Visit our [Support Forum](https://wpanchorbay.com/support/).
 *   Initial release of CampaignBay.
 
 == Upgrade Notice ==
+
+= 1.2.3 =
+Debug logging is off by default on new installs, campaign status changes no longer write PHP warnings, and PATCH requests update only the fields they send. Recommended for all users.
 
 = 1.2.2 =
 Adds a dismissible Black Friday notice for administrators on the Plugins and CampaignBay screens, through 20 December 2026. No changes to discounts, cart or storefront.
