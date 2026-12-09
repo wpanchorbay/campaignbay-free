@@ -112,11 +112,23 @@ if ( ! function_exists( 'wpab_campaignbay_log' ) ) {
 		$upload_dir = wp_upload_dir();
 		$log_dir    = $upload_dir['basedir'] . '/' . CAMPAIGNBAY_TEXT_DOMAIN . '-logs/';
 
-		if ( ! is_dir( $log_dir ) ) {
-			wp_mkdir_p( $log_dir );
+		if ( ! is_dir( $log_dir ) && ! wp_mkdir_p( $log_dir ) ) {
+			// The uploads directory is not writable (common on hardened hosts, or when cron/WP-CLI
+			// runs as a different user than the web server). Skip silently: a warning per log call
+			// would flood debug.log, and the dailies rotate themselves.
+			return;
+		}
+		if ( ! is_dir( $log_dir ) || ! wp_is_writable( $log_dir ) ) {
+			return;
 		}
 
 		$log_file = $log_dir . 'plugin-log-' . gmdate( 'Y-m-d' ) . '.log';
+
+		// Another process may have created today's file under a different user (web server vs.
+		// cron/WP-CLI). Writing then fails with a PHP warning, so skip the file instead.
+		if ( file_exists( $log_file ) && ! wp_is_writable( $log_file ) ) {
+			return;
+		}
 
 		$formatted_message = '';
 		if ( is_array( $message ) || is_object( $message ) ) {
@@ -133,8 +145,11 @@ if ( ! function_exists( 'wpab_campaignbay_log' ) ) {
 			$log_level,
 			$formatted_message
 		);
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		file_put_contents( $log_file, $log_entry, FILE_APPEND | LOCK_EX );
+		// The is_writable() checks above are advisory only: a concurrent process can still create
+		// or replace the file between the check and the write. Suppress the diagnostics so that a
+		// failed log write can never leak a PHP warning to the page or to debug.log.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPress.PHP.NoSilencedErrors.Discouraged
+		@file_put_contents( $log_file, $log_entry, FILE_APPEND | LOCK_EX );
 	}
 }
 
