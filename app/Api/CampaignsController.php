@@ -478,7 +478,19 @@ class CampaignsController extends ApiController {
 		}
 
 		$params = $request->get_json_params();
-		$result = $campaign->update( $params );
+		if ( ! is_array( $params ) ) {
+			return new WP_Error(
+				'rest_invalid_params',
+				__( 'The request body must be a JSON object.', 'campaignbay' ),
+				array( 'status' => 400 )
+			);
+		}
+		// PATCH is a partial update by definition, so merge the sent fields onto the stored
+		// campaign. POST/PUT keep the previous replace semantics. Without this a PATCH that
+		// only carried `status` failed validation because `title`, `type` and
+		// `exclude_sale_items` were reported as required.
+		$partial = 'PATCH' === strtoupper( (string) $request->get_method() );
+		$result  = $campaign->update( $params, $partial );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
