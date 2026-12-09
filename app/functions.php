@@ -115,7 +115,7 @@ if ( ! function_exists( 'wpab_campaignbay_log' ) ) {
 		if ( ! is_dir( $log_dir ) && ! wp_mkdir_p( $log_dir ) ) {
 			// The uploads directory is not writable (common on hardened hosts, or when cron/WP-CLI
 			// runs as a different user than the web server). Skip silently: a warning per log call
-			// would flood debug.log, and the dailies rotate themselves.
+			// would flood debug.log, and the plugin cannot do anything useful about the permission.
 			return;
 		}
 		if ( ! is_dir( $log_dir ) || ! wp_is_writable( $log_dir ) ) {
